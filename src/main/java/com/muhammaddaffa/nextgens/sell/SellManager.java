@@ -37,15 +37,17 @@ public class SellManager {
 
     public boolean sell(Player player, ItemStack stack) {
         GeneratorAPI api = NextGens.getApi();
-        User user = userManager.getUser(player);
-        Double value = api.getWorth(stack);
-        if (value == null) return false;
-        // Sell the item
+        Double worth = api.getWorth(stack);
+        if (worth == null || !Double.isFinite(worth) || worth <= 0) {
+            return false;
+        }
+
+        User user = this.userManager.getUser(player);
+        int amount = stack.getAmount();
+        double value = SellDataCalculator.calculateSellData(player, user, null, worth, amount).getTotalValue();
         VaultEconomy.deposit(player, value);
-        // Update statistics
         user.addEarnings(value);
-        user.addItemsSold(stack.getAmount());
-        // Remove the item
+        user.addItemsSold(amount);
         stack.setAmount(0);
         return true;
     }
