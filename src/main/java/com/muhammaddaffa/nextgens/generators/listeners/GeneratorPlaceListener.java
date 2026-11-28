@@ -149,6 +149,18 @@ public record GeneratorPlaceListener(
 
         this.generatorManager.registerGenerator(player, generator, block);
 
+        // ItemsAdder custom blocks are placed by ItemsAdder itself during
+        // the BlockPlaceEvent, but only after other listeners have run, so
+        // make sure the correct custom block is present one tick later.
+        // setGeneratorBlock is a no-op when it already is.
+        if (generator.hasCustomBlock()) {
+            org.bukkit.Location placedLocation = block.getLocation().clone();
+            ExecutorManager.getProvider().syncLater(1L, () -> {
+                if (this.generatorManager.getActiveGenerator(placedLocation) == null) return;
+                GeneratorManager.setGeneratorBlock(placedLocation.getBlock(), generator);
+            });
+        }
+
         VisualAction.send(player, config, "generator-place-options", new Placeholder()
                 .add("{gen}", generator.displayName())
                 .add("{current}", this.generatorManager.getGeneratorCount(player))

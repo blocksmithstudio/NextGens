@@ -68,10 +68,9 @@ public class UpgradeInventory extends FastInv {
         displayName = PlaceholderAPI.setPlaceholders(null, displayName);
         lore = PlaceholderAPI.setPlaceholders(null, lore);
 
-        // build the item
-        ItemBuilder builder = new ItemBuilder(this.generator.item().getType())
+        // build the item (from the real custom-block item for ItemsAdder generators)
+        ItemBuilder builder = new ItemBuilder(this.generator.displayIconItem())
                 .name(displayName)
-                .customModelData(config.getInt("display-enough-money.custom-model-data"))
                 .lore(lore)
                 .flags(ItemFlag.values())
                 .placeholder(new Placeholder()
@@ -85,6 +84,12 @@ public class UpgradeInventory extends FastInv {
                         .add("{next_repair}", Common.digits(this.nextGenerator.fixCost()))
                         .add("{cost}", Common.digits(this.generator.cost()))
                         .add("{balance}", Common.digits(VaultEconomy.getBalance(this.player))));
+
+        // ItemsAdder custom-block items carry their own model data; do not
+        // overwrite it with the GUI's custom-model-data value.
+        if (!this.generator.hasCustomBlock()) {
+            builder.customModelData(config.getInt("display-enough-money.custom-model-data"));
+        }
 
         // set the item
         this.setItems(slots, builder.build(), event -> {
@@ -103,9 +108,8 @@ public class UpgradeInventory extends FastInv {
         displayName = PlaceholderAPI.setPlaceholders(null, displayName);
         lore = PlaceholderAPI.setPlaceholders(null, lore);
 
-        ItemBuilder builder = new ItemBuilder(this.generator.item().getType())
+        ItemBuilder builder = new ItemBuilder(this.generator.displayIconItem())
                 .name(displayName)
-                .customModelData(config.getInt("display-no-money.custom-model-data"))
                 .lore(lore)
                 .flags(ItemFlag.values())
                 .placeholder(new Placeholder()
@@ -119,6 +123,12 @@ public class UpgradeInventory extends FastInv {
                         .add("{next_repair}", Common.digits(this.nextGenerator.fixCost()))
                         .add("{cost}", Common.digits(this.generator.cost()))
                         .add("{balance}", Common.digits(VaultEconomy.getBalance(this.player))));
+
+        // ItemsAdder custom-block items carry their own model data; do not
+        // overwrite it with the GUI's custom-model-data value.
+        if (!this.generator.hasCustomBlock()) {
+            builder.customModelData(config.getInt("display-no-money.custom-model-data"));
+        }
 
         // set the item
         this.setItems(Utils.convertListToIntArray(slots), builder.build(), event -> {

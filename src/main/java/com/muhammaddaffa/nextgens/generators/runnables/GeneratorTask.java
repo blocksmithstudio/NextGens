@@ -200,9 +200,11 @@ public class GeneratorTask extends GensRunnable {
                 // execute drop mechanics
                 //Logger.info("Generator " + generator.id() + " is dropping item!");
                 Block block = active.getLocation().getBlock();
-                    // set the block to the desired type
+                    // set the block to the desired type (places the ItemsAdder
+                    // custom block for custom-block generators, and is a
+                    // no-op when it is already the correct custom block)
                     if (Settings.FORCE_UPDATE_BLOCKS) {
-                        block.setType(generator.item().getType());
+                        GeneratorManager.setGeneratorBlock(block, generator);
                     }
                     // Generate the random drop
                     Drop drop = finalChosenGenerator.getRandomDrop();

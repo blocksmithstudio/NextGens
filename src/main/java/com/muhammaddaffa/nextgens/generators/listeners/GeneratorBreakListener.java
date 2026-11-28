@@ -15,7 +15,6 @@ import com.muhammaddaffa.nextgens.users.models.User;
 import com.muhammaddaffa.nextgens.utils.Utils;
 import com.muhammaddaffa.nextgens.utils.VisualAction;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -160,7 +159,7 @@ public record GeneratorBreakListener(
         synchronized (this.generatorManager) {
             if (active.getGenerator() != generator || active.isCorrupted() || !isPlayerAllowedToBreak(active, player)
                     || !this.generatorManager.unregisterGenerator(active)) return false;
-            block.setType(Material.AIR);
+            GeneratorManager.removeGeneratorBlock(block, generator);
         }
 
         if (config.getBoolean("drop-on-break")) {

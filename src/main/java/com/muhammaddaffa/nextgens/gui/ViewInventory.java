@@ -14,7 +14,6 @@ import com.muhammaddaffa.nextgens.users.UserManager;
 import com.muhammaddaffa.nextgens.utils.Utils;
 import com.muhammaddaffa.nextgens.utils.VisualAction;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -89,7 +88,7 @@ public class ViewInventory extends FastInv {
                         this.setAllItems();
                         return;
                     }
-                    active.getLocation().getBlock().setType(Material.AIR);
+                    GeneratorManager.removeGeneratorBlock(active.getLocation().getBlock(), active);
                 }
                 // give the item to the player
                 NextGens.getInstance().getRefundManager().giveGeneratorItems(this.player, active.getGenerator(), 1);

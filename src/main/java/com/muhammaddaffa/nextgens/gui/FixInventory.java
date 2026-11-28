@@ -51,10 +51,9 @@ public class FixInventory extends FastInv {
 
     private void setFixButton(List<Integer> slots) {
         FileConfiguration config = NextGens.CORRUPT_GUI_CONFIG.getConfig();
-        // build the item
-        ItemBuilder builder = new ItemBuilder(this.generator.item().getType())
+        // build the item (from the real custom-block item for ItemsAdder generators)
+        ItemBuilder builder = new ItemBuilder(this.generator.displayIconItem())
                 .name(config.getString("display-enough-money.display-name"))
-                .customModelData(config.getInt("display-enough-money.custom-model-data"))
                 .lore(config.getStringList("display-enough-money.lore"))
                 .flags(ItemFlag.values())
                 .placeholder(new Placeholder()
@@ -62,6 +61,12 @@ public class FixInventory extends FastInv {
                         .add("{speed}", this.generator.interval())
                         .add("{cost}", Common.digits(this.generator.fixCost()))
                         .add("{balance}", Common.digits(VaultEconomy.getBalance(this.player))));
+
+        // ItemsAdder custom-block items carry their own model data; do not
+        // overwrite it with the GUI's custom-model-data value.
+        if (!this.generator.hasCustomBlock()) {
+            builder.customModelData(config.getInt("display-enough-money.custom-model-data"));
+        }
 
         if (config.getBoolean("display-enough-money.glowing")) {
             builder.enchant(Enchantment.INFINITY);
@@ -77,10 +82,9 @@ public class FixInventory extends FastInv {
 
     private void setNoMoneyButton(List<Integer> slots) {
         FileConfiguration config = NextGens.CORRUPT_GUI_CONFIG.getConfig();
-        // build the item
-        ItemBuilder builder = new ItemBuilder(this.generator.item().getType())
+        // build the item (from the real custom-block item for ItemsAdder generators)
+        ItemBuilder builder = new ItemBuilder(this.generator.displayIconItem())
                 .name(config.getString("display-no-money.display-name"))
-                .customModelData(config.getInt("display-no-money.custom-model-data"))
                 .lore(config.getStringList("display-no-money.lore"))
                 .flags(ItemFlag.values())
                 .placeholder(new Placeholder()
@@ -88,6 +92,12 @@ public class FixInventory extends FastInv {
                         .add("{speed}", this.generator.interval())
                         .add("{cost}", Common.digits(this.generator.fixCost()))
                         .add("{balance}", Common.digits(VaultEconomy.getBalance(this.player))));
+
+        // ItemsAdder custom-block items carry their own model data; do not
+        // overwrite it with the GUI's custom-model-data value.
+        if (!this.generator.hasCustomBlock()) {
+            builder.customModelData(config.getInt("display-no-money.custom-model-data"));
+        }
 
         if (config.getBoolean("display-no-money.glowing")) {
             builder.enchant(Enchantment.INFINITY);

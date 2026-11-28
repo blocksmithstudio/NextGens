@@ -4,7 +4,6 @@ import com.muhammaddaffa.nextgens.NextGens;
 import com.muhammaddaffa.nextgens.generators.ActiveGenerator;
 import com.muhammaddaffa.nextgens.generators.managers.GeneratorManager;
 import com.muhammaddaffa.nextgens.refund.RefundManager;
-import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -47,7 +46,7 @@ public record BentoListener(
         List<String> refunds = new ArrayList<>();
         for (ActiveGenerator active : generators) {
             if (!this.generatorManager.unregisterGenerator(active)) continue;
-            active.getLocation().getBlock().setType(Material.AIR);
+            GeneratorManager.removeGeneratorBlock(active.getLocation().getBlock(), active);
             if (NextGens.DEFAULT_CONFIG.getConfig().getBoolean("island-pickup")) {
                 refunds.add(active.getGenerator().id());
             }

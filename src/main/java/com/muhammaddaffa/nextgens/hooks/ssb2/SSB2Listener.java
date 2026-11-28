@@ -8,7 +8,6 @@ import com.muhammaddaffa.nextgens.generators.ActiveGenerator;
 import com.muhammaddaffa.nextgens.generators.Generator;
 import com.muhammaddaffa.nextgens.generators.managers.GeneratorManager;
 import com.muhammaddaffa.nextgens.refund.RefundManager;
-import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -61,7 +60,7 @@ public record SSB2Listener(
         for (ActiveGenerator active : generators) {
             Generator generator = active.getGenerator();
             if (!this.generatorManager.unregisterGenerator(active)) continue;
-            active.getLocation().getBlock().setType(Material.AIR);
+            GeneratorManager.removeGeneratorBlock(active.getLocation().getBlock(), active);
             if (NextGens.DEFAULT_CONFIG.getConfig().getBoolean("island-pickup")) {
                 refunds.add(generator.id());
             }

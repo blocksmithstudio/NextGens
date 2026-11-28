@@ -22,6 +22,9 @@ import com.muhammaddaffa.nextgens.generators.runnables.GeneratorTask;
 import com.muhammaddaffa.nextgens.generators.runnables.NotifyTask;
 import com.muhammaddaffa.nextgens.hologram.HologramManager;
 import com.muhammaddaffa.nextgens.hooks.bento.BentoListener;
+import com.muhammaddaffa.nextgens.hooks.itemsadder.ItemsAdderBreakListener;
+import com.muhammaddaffa.nextgens.hooks.itemsadder.ItemsAdderHook;
+import com.muhammaddaffa.nextgens.hooks.itemsadder.ItemsAdderLoadListener;
 import com.muhammaddaffa.nextgens.hooks.papi.GensExpansion;
 import com.muhammaddaffa.nextgens.hooks.ssb2.SSB2Listener;
 import com.muhammaddaffa.nextgens.sell.listeners.HandSellListener;
@@ -251,6 +254,11 @@ public final class NextGens extends JavaPlugin {
         if (pm.getPlugin("BentoBox") != null) {
             Logger.info("Found BentoBox! Registering hook...");
             pm.registerEvents(new BentoListener(this.generatorManager, this.refundManager), this);
+        }
+        if (ItemsAdderHook.isAvailable()) {
+            Logger.info("Found ItemsAdder! Registering hook...");
+            pm.registerEvents(new ItemsAdderBreakListener(this.generatorManager, this.userManager, this.refundManager), this);
+            pm.registerEvents(new ItemsAdderLoadListener(this.generatorManager), this);
         }
         if (pm.getPlugin("HolographicDisplays") != null) {
             Logger.info("Found HolographicDisplays! Registering hook...");

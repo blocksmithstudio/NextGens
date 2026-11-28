@@ -9,7 +9,6 @@ import com.muhammaddaffa.nextgens.NextGens;
 import com.muhammaddaffa.nextgens.generators.ActiveGenerator;
 import com.muhammaddaffa.nextgens.generators.Generator;
 import com.muhammaddaffa.nextgens.generators.managers.GeneratorManager;
-import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
@@ -85,7 +84,7 @@ public class PickupCommand extends RoutedCommand {
                         continue;
                     }
                     items.add(active.getGenerator());
-                    active.getLocation().getBlock().setType(Material.AIR);
+                    GeneratorManager.removeGeneratorBlock(active.getLocation().getBlock(), active);
                 }
             }
         } finally {

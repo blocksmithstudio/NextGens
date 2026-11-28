@@ -10,6 +10,7 @@ import com.muhammaddaffa.nextgens.generators.ActiveGenerator;
 import com.muhammaddaffa.nextgens.generators.Drop;
 import com.muhammaddaffa.nextgens.generators.Generator;
 import com.muhammaddaffa.nextgens.generators.runnables.GeneratorTask;
+import com.muhammaddaffa.nextgens.hooks.itemsadder.ItemsAdderHook;
 import com.muhammaddaffa.nextgens.requirements.GensRequirement;
 import com.muhammaddaffa.nextgens.requirements.impl.PermissionRequirement;
 import com.muhammaddaffa.nextgens.requirements.impl.PlaceholderRequirement;
@@ -107,6 +108,47 @@ public class GeneratorManager {
 
     public Collection<Generator> getGenerators() {
         return this.generatorMap.values();
+    }
+
+    // ------------------------------------------------------------------
+    // Block handling. Every place that sets, matches or clears a placed
+    // generator block must go through these helpers so ItemsAdder custom
+    // blocks are never overwritten with (or mistaken for) their vanilla
+    // base material by a plain setType()/getType() call.
+    // ------------------------------------------------------------------
+
+    /** Sets a block to a generator's block: places the ItemsAdder custom block when configured, otherwise sets the vanilla material. */
+    public static boolean setGeneratorBlock(Block block, Generator generator) {
+        if (generator.hasCustomBlock()) {
+            if (ItemsAdderHook.isPlacedCustomBlock(block, generator.customBlock())) {
+                return true;
+            }
+            return ItemsAdderHook.placeCustomBlock(generator.customBlock(), block.getLocation());
+        }
+        block.setType(generator.item().getType());
+        return true;
+    }
+
+    /** True when the block at a location is the given generator's block. */
+    public static boolean matchesGeneratorBlock(Block block, Generator generator) {
+        if (generator.hasCustomBlock()) {
+            return ItemsAdderHook.isPlacedCustomBlock(block, generator.customBlock());
+        }
+        return block.getType() == generator.item().getType();
+    }
+
+    /** Removes a placed generator block: clears the ItemsAdder custom block (including its region data) when configured, otherwise sets air. */
+    public static void removeGeneratorBlock(Block block, Generator generator) {
+        if (generator != null && generator.hasCustomBlock()) {
+            ItemsAdderHook.removeCustomBlock(block);
+            return;
+        }
+        block.setType(Material.AIR);
+    }
+
+    /** Removes a placed generator block when the generator is known, falling back to air when it is not. */
+    public static void removeGeneratorBlock(Block block, @Nullable ActiveGenerator active) {
+        removeGeneratorBlock(block, active == null ? null : active.getGenerator());
     }
 
     public int getGeneratorCount(Player player) {
@@ -208,7 +250,7 @@ public class GeneratorManager {
                 synchronized (this) {
                     if (this.getActiveGenerator(block) == expected && expected.getGenerator() == generator
                             && expected.isChunkLoaded()) {
-                        block.setType(generator.item().getType());
+                        setGeneratorBlock(block, generator);
                     }
                 }
             });
@@ -263,7 +305,7 @@ public class GeneratorManager {
             Block block = active.getLocation().getBlock();
             // Unregister the generator and set it to air
             if (this.unregisterGenerator(active)) {
-                block.setType(Material.AIR);
+                removeGeneratorBlock(block, active);
             }
         });
     }
@@ -511,9 +553,62 @@ public class GeneratorManager {
         }
         ItemStack item = builder.build();
 
+        // ItemsAdder custom block (optional, generator root key):
+        //   custom-block: "my_pack:ruby_ore"
+        // The vanilla item above is still required: it supplies the
+        // display name and lore, and its material is the fallback icon
+        // material used by GUIs. The item players actually receive and
+        // the block that is placed in the world is the ItemsAdder block.
+        String customBlockId = section.getString("custom-block");
+        if (customBlockId != null) {
+            customBlockId = customBlockId.trim();
+            if (customBlockId.isEmpty()) {
+                customBlockId = null;
+            }
+        }
+        if (customBlockId != null) {
+            if (!ItemsAdderHook.isAvailable()) {
+                Logger.warning("Failed to load generator '" + id + "'");
+                Logger.warning("Reason: custom-block '" + customBlockId + "' requires ItemsAdder, which is not installed or not enabled.");
+                return;
+            }
+            if (!ItemsAdderHook.areItemsLoaded()) {
+                Logger.warning("Skipping generator '" + id + "' for now: ItemsAdder has not finished loading its data yet.");
+                Logger.warning("It will be loaded again when ItemsAdder finishes loading.");
+                return;
+            }
+            if (!ItemsAdderHook.isInRegistry(customBlockId)) {
+                Logger.warning("Failed to load generator '" + id + "'");
+                Logger.warning("Reason: custom-block '" + customBlockId + "' is not a registered ItemsAdder block.");
+                return;
+            }
+            ItemStack customBlockItem = ItemsAdderHook.getCustomBlockItem(customBlockId);
+            if (customBlockItem == null) {
+                Logger.warning("Failed to load generator '" + id + "'");
+                Logger.warning("Reason: Could not get the ItemsAdder item for custom-block '" + customBlockId + "'.");
+                return;
+            }
+            // Keep the configured display name and lore on the custom item,
+            // but leave everything else (model, custom data) to ItemsAdder.
+            ItemMeta vanillaMeta = item.getItemMeta();
+            ItemMeta customMeta = customBlockItem.getItemMeta();
+            if (vanillaMeta != null && customMeta != null) {
+                if (vanillaMeta.hasDisplayName()) {
+                    customMeta.setDisplayName(vanillaMeta.getDisplayName());
+                }
+                if (vanillaMeta.hasLore()) {
+                    customMeta.setLore(vanillaMeta.getLore());
+                }
+                customBlockItem.setItemMeta(customMeta);
+            }
+            item = customBlockItem;
+        }
+
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
-        String modelItemString = section.getString("item.item-model");
+        // The item model is set by ItemsAdder for custom blocks; only apply
+        // the configured model to vanilla generators.
+        String modelItemString = customBlockId == null ? section.getString("item.item-model") : null;
         if (modelItemString != null) {
             String[] parts = modelItemString.split(":", 2);
             if (parts.length == 2) {
@@ -551,7 +646,7 @@ public class GeneratorManager {
         List<GensRequirement> upgradeRequirements = this.loadRequirement(section, "upgrade-requirements");
 
         Generator generator = new Generator(id, displayName, interval, item, drops, nextTier, upgradeCost,
-                corrupted, fixCost, corruptChance, onlineOnly, placeRequirements, upgradeRequirements);
+                corrupted, fixCost, corruptChance, onlineOnly, placeRequirements, upgradeRequirements, customBlockId);
 
         // call the custom event
         GeneratorLoadEvent loadEvent = new GeneratorLoadEvent(generator);
@@ -608,7 +703,7 @@ public class GeneratorManager {
             return;
         }
         for (Generator generator : this.generatorMap.values()) {
-            if (active.getLocation().getBlock().getType() == generator.item().getType()) {
+            if (matchesGeneratorBlock(active.getLocation().getBlock(), generator)) {
                 active.setGenerator(generator);
                 break;
             }

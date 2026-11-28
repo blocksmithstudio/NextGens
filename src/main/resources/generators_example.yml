@@ -107,3 +107,51 @@ wheat_generator:
           - "&7Use &a/sell &7to sell this for &a&n$16"
           - "&7"
           - "&e&lCONDENSED DROP!"
+# ---------------------------------------------------------------------------
+# ItemsAdder custom-block generator (example, commented out).
+# Uncomment and replace `my_pack:ruby_ore` with the namespaced id of a REAL
+# ItemsAdder custom block (not furniture). See docs/itemsadder.md.
+# ---------------------------------------------------------------------------
+# ruby_generator:
+#   display-name: "#C0392B&lRuby Generator"
+#   interval: 20
+#   # The ItemsAdder custom block used for this generator, in
+#   # "namespace:id" format. The item players receive and the block placed
+#   # in the world is this custom block.
+#   custom-block: "my_pack:ruby_ore"
+#   corrupted:
+#     enabled: true
+#     cost: 12.5
+#     chance: 0.25
+#   upgrade:
+#     next-generator: "null"
+#     upgrade-cost: 50
+#   upgrade-requirements: [ ]
+#   # The vanilla item section is still required. Its material is only the
+#   # fallback icon material used by GUIs; its display-name and lore are
+#   # copied onto the ItemsAdder item. Use the custom block's base material
+#   # here (usually NOTE_BLOCK) so the icon looks right when ItemsAdder
+#   # is not installed. `item-model` is ignored for custom-block generators.
+#   item:
+#     material: NOTE_BLOCK
+#     display-name: "#C0392B&lRuby Generator"
+#     enchantments: [ ]
+#     flags: [ ]
+#     custom-model-data: 0
+#     lore:
+#       - "&8Purchasable Generator"
+#       - "&7"
+#       - "&7&oPlace down to activate the generator"
+#   drops:
+#     '0':
+#       chance: 100
+#       sell-value: 8
+#       commands: [ ]
+#       item:
+#         material: DIAMOND
+#         display-name: "&e&lDiamond &a(/sell for money)"
+#         enchantments: [ ]
+#         flags: [ ]
+#         custom-model-data: 0
+#         lore:
+#           - "&8Generator Drop Level 1"

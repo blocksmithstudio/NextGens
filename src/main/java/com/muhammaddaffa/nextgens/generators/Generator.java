@@ -5,6 +5,8 @@ import com.muhammaddaffa.nextgens.NextGens;
 import com.muhammaddaffa.nextgens.requirements.GensRequirement;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,8 +28,23 @@ public record Generator(
         double corruptChance,
         Boolean onlineOnly,
         List<GensRequirement> placeRequirements,
-        List<GensRequirement> upgradeRequirements
+        List<GensRequirement> upgradeRequirements,
+        @Nullable String customBlock
 ) {
+
+    /** True when this generator's block is an ItemsAdder custom block (see {@code custom-block} in the config). */
+    public boolean hasCustomBlock() {
+        return this.customBlock() != null && !this.customBlock().isBlank();
+    }
+
+    /**
+     * Base item for GUI display buttons: the real custom-block item for
+     * ItemsAdder generators (so the button keeps the custom texture and
+     * identity), otherwise a plain item of the generator's material.
+     */
+    public ItemStack displayIconItem() {
+        return this.hasCustomBlock() ? this.item().clone() : new ItemStack(this.item().getType());
+    }
 
     public List<String> checkRequirements(Player player, List<GensRequirement> requirements) {
         List<String> messages = new ArrayList<>();
@@ -72,6 +89,20 @@ public record Generator(
     }
 
     public ItemStack createItem(int amount) {
+        if (this.hasCustomBlock()) {
+            // ItemsAdder items carry their identity in their own item data.
+            // Rebuilding them through ItemBuilder would strip that data, so
+            // clone the custom-block item directly and only stamp the
+            // generator id on it.
+            ItemStack stack = this.item().clone();
+            ItemMeta meta = stack.getItemMeta();
+            if (meta != null) {
+                meta.getPersistentDataContainer().set(NextGens.generator_id, PersistentDataType.STRING, this.id());
+                stack.setItemMeta(meta);
+            }
+            stack.setAmount(Math.max(1, amount));
+            return stack;
+        }
         ItemBuilder builder = new ItemBuilder(this.item().clone());
         // apply data to the item
         builder.pdc(NextGens.generator_id, this.id());

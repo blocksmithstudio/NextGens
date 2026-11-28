@@ -301,5 +301,12 @@
             <version>2.10.0</version>
             <scope>provided</scope>
         </dependency>
+        <!-- ItemsAdder (API only; the full plugin is a soft dependency, see plugin.yml) -->
+        <dependency>
+            <groupId>beer.devs</groupId>
+            <artifactId>itemsadder-api</artifactId>
+            <version>4.0.17</version>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 </project>
